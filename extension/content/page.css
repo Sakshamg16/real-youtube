@@ -30,11 +30,19 @@ html[data-ry-shorts] :is(ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer
 html[data-ry-views] :is(ytd-watch-info-text #view-count, ytd-video-view-count-renderer, .shortsLockupViewModelHostMetadataSubheadPart),
 html[data-ry-views] ytd-watch-info-text #info > span:first-of-type:has(~ span),
 html[data-ry-views] ytd-video-meta-block #metadata-line > span.inline-metadata-item:first-of-type:has(~ span),
-html[data-ry-views] yt-lockup-view-model :is(.ytContentMetadataViewModelMetadataRow, .yt-content-metadata-view-model__metadata-row):last-child:not(:first-child) > span:first-of-type:has(~ span),
-html[data-ry-views] yt-lockup-view-model :is(.ytContentMetadataViewModelDelimiter, .yt-content-metadata-view-model__delimiter):first-of-type,
 html[data-ry-subscribers] :is(#owner-sub-count, ytd-channel-renderer #subscribers, ytd-c4-tabbed-header-renderer #subscriber-count),
 html[data-ry-likes] like-button-view-model :is(.ytSpecButtonShapeNextButtonTextContent, .yt-spec-button-shape-next__button-text-content) {
   display: none !important;
+}
+
+/* The row may begin with a play icon. Anchor to the text and separator pair
+   rather than a child index, and require another text item (the date). */
+html[data-ry-views] yt-lockup-view-model
+  :is(.ytContentMetadataViewModelMetadataRow, .yt-content-metadata-view-model__metadata-row):last-child:not(:first-child) {
+  & > span:has(~ :is(.ytContentMetadataViewModelDelimiter, .yt-content-metadata-view-model__delimiter) + span),
+  & > :is(.ytContentMetadataViewModelDelimiter, .yt-content-metadata-view-model__delimiter):has(+ span) {
+    display: none !important;
+  }
 }
 
 html[data-ry-views] ytd-video-meta-block #metadata-line > span.inline-metadata-item:nth-of-type(2)::before {

@@ -34,7 +34,7 @@ const Thumbnails = (() => {
 
   const states = new WeakMap();
   const waiting = new Set();
-  const loading = new Map();
+  let loading = 0;
 
   // Stop tracking cards as soon as they're gone. Restore only attributes we
   // still own, since YouTube may have already supplied a different thumbnail.
@@ -43,7 +43,11 @@ const Thumbnails = (() => {
     waiting.delete(image);
     const state = states.get(image);
     states.delete(image);
-    if (!state?.applied) return;
+    if (state?.applied) restore(image, state);
+  }
+
+  function restore(image, state) {
+    state.applied = false;
     if (image.getAttribute("referrerpolicy") === "no-referrer") {
       if (state.policy === null) image.removeAttribute("referrerpolicy");
       else image.setAttribute("referrerpolicy", state.policy);
@@ -70,35 +74,45 @@ const Thumbnails = (() => {
     drain();
   });
 
-  // Bound parallel decodes during fast scrolling. Duplicate cards share one
-  // pending decode. Failures leave the original in place without a retry loop.
+  // Bound simultaneous image work during fast scrolling. A queued card that
+  // leaves the viewport gets removed from the queue by the observer above.
   function drain() {
     for (const image of waiting) {
-      if (loading.size >= 6) break;
+      if (loading >= 6) break;
       waiting.delete(image);
       visible.unobserve(image);
       const state = states.get(image);
-      if (!state || !image.isConnected || videoId(image) !== state.id) continue;
-      if (!loading.has(state.url)) {
-        const still = new Image();
-        still.referrerPolicy = "no-referrer";
-        still.src = state.url;
-        loading.set(state.url, still.decode()
-          .then(() => still.naturalWidth >= 480, () => false)
-          .finally(() => {
-            loading.delete(state.url);
-            drain();
-          }));
+      if (!state || state.applied || !image.isConnected) continue;
+      if (videoId(image) !== state.id || image.getAttribute("src") !== state.original) {
+        consider(image);
+        continue;
       }
-      loading.get(state.url).then(ready => {
-        // Slow response after a switch, navigation or card reuse? Discard it.
-        if (!ready || !image.isConnected || states.get(image) !== state ||
-            image.getAttribute("src") !== state.original || videoId(image) !== state.id) return;
-        state.applied = true;
-        state.policy = image.getAttribute("referrerpolicy");
-        image.referrerPolicy = "no-referrer";
-        image.src = state.url;
+      loading++;
+      replace(image, state).finally(() => {
+        loading--;
+        drain();
       });
+    }
+  }
+
+  async function replace(image, state) {
+    // Decode on the real element. A separate preloader can cause Chrome to
+    // request each still twice across the page and content script contexts.
+    state.applied = true;
+    state.policy = image.getAttribute("referrerpolicy");
+    image.referrerPolicy = "no-referrer";
+    image.src = state.url;
+    let valid;
+    try {
+      await image.decode();
+      valid = image.naturalWidth >= 480; // Reject tiny placeholder images.
+    } catch {
+      valid = false;
+    }
+    // Leave the state in the WeakMap on failure to avoid retrying forever.
+    // A late completion must never overwrite a recycled card or a new choice.
+    if (states.get(image) === state && (!valid || videoId(image) !== state.id)) {
+      restore(image, state);
     }
   }
 
