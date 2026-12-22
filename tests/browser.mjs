@@ -117,6 +117,11 @@ try {
   ].map(id => still(id))));
   for (const id of ["missing0007", "tinyimg0008", "conflict011", "offscreen12"]) await hasSrc(id, original(id));
   assert(requests.every(r => !r.referer));
+  // Re-evaluate the same image when a stale neighboring link disappears.
+  await page.locator("#conflict011").evaluate(image => {
+    image.closest("yt-lockup-view-model").querySelector("a:last-child").remove();
+  });
+  await hasSrc("conflict011", still("conflict011"));
   console.log("✓ Lazy loading, untrusted links, dynamic layout, placeholders and stale requests");
 
   await frame("late");

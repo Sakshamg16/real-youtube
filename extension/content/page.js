@@ -76,7 +76,13 @@
       }
       if (frames) {
         for (const node of record.removedNodes) {
-          if (!(node instanceof HTMLElement) || node.isConnected) continue;
+          if (!(node instanceof HTMLElement)) continue;
+          // Removing one sibling link can resolve (or create) an ambiguous
+          // card, even when the thumbnail itself hasn't changed.
+          if (node.matches("a") || node.querySelector("a")) {
+            enqueue(record.target.closest?.(Thumbnails.cards));
+          }
+          if (node.isConnected) continue;
           if (node instanceof HTMLImageElement) Thumbnails.release(node);
           else node.querySelectorAll("img").forEach(Thumbnails.release);
         }
@@ -103,7 +109,9 @@
     const nextTitles = next.enabled && (next.normalizeCaps || next.removeEmoji);
     const nextAutoplay = next.enabled && next.disableAutoplay;
     const rebind = frames !== nextFrames || titles !== nextTitles || autoplay !== nextAutoplay;
-    if (rebind) observer.disconnect();
+    // Updating observe() in place preserves pending records. Disconnect only
+    // on master-off, when the whole page is about to be restored.
+    if (!next.enabled) observer.disconnect();
     frames = nextFrames;
     titles = nextTitles;
     autoplay = nextAutoplay;

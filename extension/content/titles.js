@@ -7,20 +7,24 @@ const Titles = (() => {
     'ytd-watch-flexy h1.title',
   ].join(", ");
   const originals = new WeakMap();
+  const emoji = /[\p{Extended_Pictographic}\p{Emoji_Presentation}\u20e3]/u;
   let segments;
 
   function clean(text, settings) {
     let result = text;
-    if (settings.removeEmoji) {
+    if (settings.removeEmoji && emoji.test(text)) {
       // Work on whole graphemes so family emoji, flags and skin tones don't
       // leave invisible joiners behind. Preserve plain digits and punctuation.
       segments ??= new Intl.Segmenter(undefined, { granularity: "grapheme" });
       const parts = [];
       for (const { segment } of segments.segment(text)) {
-        parts.push(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\u20e3]/u.test(segment) ? " " : segment);
+        parts.push(emoji.test(segment) ? " " : segment);
       }
       result = parts.join("").replace(/ +/g, " ").trim();
       if (!result) return text; // An emoji-only link still needs a visible title.
+      // A link can split a title across text nodes, for example around bold
+      // search terms. Preserve the spaces that separate those fragments.
+      result = text.match(/^\s*/)[0] + result + text.match(/\s*$/)[0];
     }
     // Leave mixed-case titles and short acronyms alone.
     if (settings.normalizeCaps && !/\p{Ll}/u.test(result) &&

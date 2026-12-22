@@ -36,6 +36,8 @@ test("cleaning leaves ordinary titles, short acronyms and plain numbers alone", 
   }
   assert.equal(clean("🚀 FIRST LOOK AT THIS! 🇮🇳", settings), "First look at this!");
   assert.equal(clean("A👨‍👩‍👦‍👦B ✌🏿 1️⃣", settings), "A B");
+  assert.equal(clean(" with spaces ", settings), " with spaces ");
+  assert.equal(clean(" 🚀 with emoji ", settings), " with emoji ");
   assert.equal(clean("HELLO WORLD", { removeEmoji: true }), "HELLO WORLD");
   assert.equal(clean("🔥 SUPER FAST", { normalizeCaps: true }), "🔥 Super fast");
 });
