@@ -99,7 +99,7 @@
 
     // A CSS-only switch needs no full-page rescan. Rebind the observer only
     // when the set of script-driven features changes.
-    const nextFrames = next.enabled && next.frame !== "original";
+    const nextFrames = next.enabled;
     const nextTitles = next.enabled && (next.normalizeCaps || next.removeEmoji);
     const nextAutoplay = next.enabled && next.disableAutoplay;
     const rebind = frames !== nextFrames || titles !== nextTitles || autoplay !== nextAutoplay;
@@ -108,7 +108,7 @@
     titles = nextTitles;
     autoplay = nextAutoplay;
     if (!autoplay) lastSwitch = undefined;
-    Thumbnails.setMode(frames ? next.frame : "original");
+    Thumbnails.setMode(frames ? next.frame : null);
     if ((titles || (previous?.enabled && (previous.normalizeCaps || previous.removeEmoji))) &&
         ["enabled", "normalizeCaps", "removeEmoji"].some(key => previous?.[key] !== next[key])) {
       document.querySelectorAll(Titles.selector).forEach(el => Titles.update(el, settings));

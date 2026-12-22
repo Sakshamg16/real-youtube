@@ -21,7 +21,7 @@ const Settings = (() => {
     const result = { ...defaults };
     for (const key of Object.keys(defaults)) {
       if (key === "frame") {
-        if (["original", "early", "middle", "late", "random"].includes(raw.frame)) {
+        if (["early", "middle", "late"].includes(raw.frame)) {
           result.frame = raw.frame;
         }
       } else if (typeof raw[key] === "boolean") {

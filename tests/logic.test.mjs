@@ -18,7 +18,8 @@ test("invalid options cannot change the frame URL or add settings", () => {
   assert.equal(values.hideHome, false);
   assert.equal(values.hideViews, true);
   assert.equal(Object.hasOwn(values, "unknown"), false);
-  assert.equal(parse({ frame: "original" }).frame, "original");
+  assert.equal(parse({ frame: "original" }).frame, "middle");
+  assert.equal(parse({ frame: "random" }).frame, "middle");
 });
 
 test("only thumbnail replacement is on by default", () => {

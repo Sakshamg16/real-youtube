@@ -4,8 +4,7 @@ const Thumbnails = (() => {
   const cards = "yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer";
   const images = 'img[src*="ytimg.com/vi"]';
   const frames = { early: 1, middle: 2, late: 3 };
-  const seed = Math.floor(Math.random() * 0x100000000);
-  let mode = "original";
+  let mode = null;
 
   function matches(link, id) {
     if (link.origin !== "https://www.youtube.com" || link.pathname !== "/watch") return false;
@@ -29,13 +28,7 @@ const Thumbnails = (() => {
   }
 
   function stillURL(id) {
-    let number = frames[mode];
-    if (mode === "random") {
-      // Same choice for repeated cards within this page, without storing IDs.
-      let value = seed;
-      for (const char of id) value = (Math.imul(value, 31) + char.charCodeAt(0)) >>> 0;
-      number = 1 + value % 3;
-    }
+    const number = frames[mode];
     return `https://i.ytimg.com/vi/${id}/hq${number}.jpg`;
   }
 
@@ -59,7 +52,7 @@ const Thumbnails = (() => {
   }
 
   function consider(image) {
-    const id = mode !== "original" && image.isConnected && videoId(image);
+    const id = mode && image.isConnected && videoId(image);
     const state = states.get(image);
     if (state && id === state.id && state.url === stillURL(id) &&
         image.getAttribute("src") === (state.applied ? state.url : state.original)) return;
