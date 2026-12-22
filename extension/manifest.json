@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Real YouTube",
   "version": "1.0.0",
-  "description": "Replace clickbait thumbnails with video stills, simplify titles and choose what to hide on desktop YouTube.",
+  "description": "See a frame from the video before you click. Tone down shouty titles and hide the parts of YouTube that pull you off track.",
   "permissions": [
     "storage"
   ],
@@ -22,5 +22,22 @@
         "content/page.css"
       ]
     }
-  ]
+  ],
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Real YouTube",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "minimum_chrome_version": "123"
 }

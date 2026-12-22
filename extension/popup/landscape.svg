@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 56" preserveAspectRatio="none">
+  <!-- A single little landscape at three points in time. No network assets. -->
+  <defs>
+    <linearGradient id="morning" x2="0" y2="1"><stop stop-color="#869ac6"/><stop offset=".6" stop-color="#ffd6b1"/><stop offset="1" stop-color="#ffad72"/></linearGradient>
+    <linearGradient id="noon" x2="0" y2="1"><stop stop-color="#67bce2"/><stop offset=".8" stop-color="#d6f3ed"/></linearGradient>
+    <linearGradient id="evening" x2="0" y2="1"><stop stop-color="#524283"/><stop offset=".57" stop-color="#e28196"/><stop offset="1" stop-color="#ffb073"/></linearGradient>
+    <g id="ridge">
+      <path d="M0 29l10-4 6 1 14-6 10 5 6-3 4 1 16 7 13-7 7 1 14-5v37H0Z" fill="currentColor" opacity=".34"/>
+      <path d="M0 22l13 6 8 1 15 8 14-4 5-3 4 2 6-2 9-5 19 8 7-1v24H0Z" fill="currentColor" opacity=".63"/>
+      <path d="M0 34l9-3 7 3 8-1 16 8 11 2 10-2 8-5 5 1 13-6 13-4v29H0Z" fill="currentColor" opacity=".76"/>
+      <path d="M49 44c11 0 17 1 12 2l-13 2c-16 3 23 2 27 8H53c-1-5-24-5-14-8l15-2c6-1-3-1-5-2Z" fill="#fff7d5" opacity=".78"/>
+      <path d="M0 37l11 6v-4l-2 1 3-9 3 9-2-1v5l10 3 7 1 5 4 6 4H0Zm100-1-13 7v-4l2 1-3-10-3 10 2-1v5l-4 1v-3h1l-2-6-2 6h1v4l-12 4 12 6h21Z" fill="currentColor"/>
+      <path d="M2 12h15l3-1h8m38 6h22l3-1h7" stroke="#fff" opacity=".44" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path fill="url(#morning)" d="M0 0h100v56H0z"/>
+  <circle cx="24" cy="23" r="8" fill="#fff6cd"/>
+  <use xlink:href="#ridge" color="#293b60"/>
+  <g transform="translate(100)">
+    <path fill="url(#noon)" d="M0 0h100v56H0z"/>
+    <circle cx="51" cy="13" r="7" fill="#fffbe3"/>
+    <use xlink:href="#ridge" color="#10575b"/>
+  </g>
+  <g transform="translate(200)">
+    <path fill="url(#evening)" d="M0 0h100v56H0z"/>
+    <circle cx="74" cy="22" r="8" fill="#ffdf9a"/>
+    <use xlink:href="#ridge" color="#31254d"/>
+    <path d="M9 7h1m9 10h1m20-7h1m20-4h1m24 2h1" stroke="#fff"/>
+  </g>
+</svg>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Real YouTube</title>
+    <link rel="stylesheet" href="popup.css">
+    <script src="../settings.js" defer></script>
+    <script src="popup.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <img src="../icons/mark.svg" width="33" height="33" alt="">
+      <h1>Real YouTube</h1>
+      <label class="master">
+        <span id="power">On</span>
+        <input type="checkbox" name="enabled" role="switch" aria-label="Enable Real YouTube" checked>
+      </label>
+    </header>
+
+    <nav role="tablist" aria-label="Preferences">
+      <button id="videos" role="tab" aria-selected="true" aria-controls="video-settings">Video cards</button>
+      <button id="focus" role="tab" aria-selected="false" aria-controls="focus-settings" tabindex="-1">Distractions</button>
+    </nav>
+
+    <fieldset id="preferences" aria-label="YouTube preferences" disabled>
+      <section role="tabpanel" id="video-settings" aria-labelledby="videos">
+        <fieldset class="frames">
+          <legend>Thumbnails</legend>
+          <div class="stills">
+            <label><input type="radio" name="frame" value="early">
+              <span class="scene dawn"></span>Early</label>
+            <label><input type="radio" name="frame" value="middle" checked>
+              <span class="scene day"></span>Middle</label>
+            <label><input type="radio" name="frame" value="late">
+              <span class="scene dusk"></span>Late</label>
+          </div>
+          <div class="alternatives">
+            <label><input type="radio" name="frame" value="original">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 4-4 3 3 5-6 5 5"/></svg>
+              Original</label>
+            <label><input type="radio" name="frame" value="random">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 7 12 12 12h4m-3-3 3 3-3 3M3 18h2c2 0 3-2 4-3m6-8c1-1 2-1 3-1h3m-3-3 3 3-3 3"/></svg>
+              Random</label>
+          </div>
+        </fieldset>
+        <fieldset class="rows">
+          <legend>Titles</legend>
+          <label>Soften ALL CAPS<input type="checkbox" role="switch" name="normalizeCaps"></label>
+          <label>Remove emoji<input type="checkbox" role="switch" name="removeEmoji"></label>
+        </fieldset>
+        <fieldset class="rows">
+          <legend>Hide counts</legend>
+          <label>Views<input type="checkbox" role="switch" name="hideViews"></label>
+          <label>Likes<input type="checkbox" role="switch" name="hideLikes"></label>
+          <label>Subscribers<input type="checkbox" role="switch" name="hideSubscribers"></label>
+        </fieldset>
+      </section>
+
+      <section role="tabpanel" id="focus-settings" aria-labelledby="focus" hidden>
+        <fieldset class="rows">
+          <legend>Browsing</legend>
+          <label>Hide home feed<input type="checkbox" role="switch" name="hideHome"></label>
+          <label>Hide Shorts<input type="checkbox" role="switch" name="hideShorts"></label>
+        </fieldset>
+        <fieldset class="rows">
+          <legend>While watching</legend>
+          <label>Hide sidebar recommendations<input type="checkbox" role="switch" name="hideRelated"></label>
+          <label>Hide end screen videos<input type="checkbox" role="switch" name="hideEndCards"></label>
+          <label>Hide comments<input type="checkbox" role="switch" name="hideComments"></label>
+          <label>Turn off autoplay<input type="checkbox" role="switch" name="disableAutoplay" aria-describedby="autoplay-note"></label>
+          <p id="autoplay-note">Uses YouTube’s own switch. YouTube may keep autoplay off after you disable this option.</p>
+        </fieldset>
+      </section>
+    </fieldset>
+
+    <footer>
+      <span role="status" id="status"></span>
+      <button id="reset" type="button" aria-label="Reset all preferences">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>
+        <span>Reset</span>
+      </button>
+    </footer>
+  </body>
+</html>
