@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Real YouTube",
+  "version": "1.0.0",
+  "description": "Replace clickbait thumbnails with video stills, simplify titles and choose what to hide on desktop YouTube.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["settings.js", "content/thumbnails.js", "content/page.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
