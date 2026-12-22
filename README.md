@@ -27,7 +27,7 @@ If you have the smaller `real-youtube-1.0.0.zip` package, extract it and select 
 
 ## Update the extension
 
-1. Get the latest files using the same method you used to install Real YouTube.
+1. Get the latest files from [this repository](https://github.com/Sakshamg16/real-youtube) using the same method you used to install Real YouTube.
    - **ZIP download** — Extract the new ZIP. Copy the contents of the folder containing `manifest.json` into the folder you loaded into Chrome, replacing the old files.
    - **Git clone** — Run `git pull` in your local repository.
 2. Open `chrome://extensions` and click **Reload** on the Real YouTube card.
@@ -71,3 +71,5 @@ Each switch works independently.
 Real YouTube runs on desktop YouTube and uses Chrome’s `storage` permission to remember preferences locally. Your browser requests stills directly from YouTube’s image host. There’s no Real YouTube server, analytics or account. Read the [privacy statement](PRIVACY.md) for details.
 
 [Report a bug](https://github.com/Sakshamg16/real-youtube/issues) · [Contributing](CONTRIBUTING.md) · [Report a security concern](SECURITY.md) · [MIT license](LICENSE)
+
+Real YouTube is an independent project. It has no affiliation with YouTube or Google.

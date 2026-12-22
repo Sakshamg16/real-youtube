@@ -4,6 +4,10 @@ dist/
 coverage/
 test-results/
 *.pem
+*.key
+*.p12
+*.pfx
 *.crx
+.npmrc
 .env
 .env.*

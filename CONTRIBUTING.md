@@ -12,7 +12,7 @@ Keep the runtime dependency-free and use the smallest site and API permissions t
 
 ## Run the tests
 
-Use Node.js 22 or newer. From the repository root, run
+Use Node.js 22 or newer with `zip` and `unzip` available for the packaging tests. From the repository root, run
 
 ```sh
 npm test
@@ -31,6 +31,6 @@ Explain what changed, how you tested it and any remaining limitations. Include s
 
 ## Package a release
 
-On a machine with `zip` and `unzip`, run `npm run package`. [The packaging script](scripts/package.mjs) writes a checked ZIP to `dist/` using the version from the manifest. It includes only the runtime files and puts the manifest at the ZIP root.
+Run `npm run package`. [The packaging script](scripts/package.mjs) writes a checked ZIP to `dist/` using the version from the manifest. It includes the MIT notice and the approved runtime files, with the manifest at the ZIP root. When adding a runtime file, add its path to the script’s `runtime` list. Use regular files because the build rejects symlinks.
 
 Before submitting, update the version, test the extracted folder, review the packaged files and update the store screenshots and privacy disclosures. Publish [the privacy statement](PRIVACY.md) at a publicly accessible URL. Store submission is separate from a Git push.
