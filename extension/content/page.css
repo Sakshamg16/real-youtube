@@ -35,12 +35,21 @@ html[data-ry-likes] like-button-view-model :is(.ytSpecButtonShapeNextButtonTextC
   display: none !important;
 }
 
-/* The row may begin with a play icon. Anchor to the text and separator pair
-   rather than a child index, and require another text item (the date). */
+/* Home puts the channel, a badge, views and the date in one row. Other
+   cards give views and the date their own row. Match the count immediately
+   before the final separator, leaving the channel and its separator intact. */
 html[data-ry-views] yt-lockup-view-model
-  :is(.ytContentMetadataViewModelMetadataRow, .yt-content-metadata-view-model__metadata-row):last-child:not(:first-child) {
-  & > span:has(~ :is(.ytContentMetadataViewModelDelimiter, .yt-content-metadata-view-model__delimiter) + span),
-  & > :is(.ytContentMetadataViewModelDelimiter, .yt-content-metadata-view-model__delimiter):has(+ span) {
+  :is(.ytContentMetadataViewModelMetadataRow, .yt-content-metadata-view-model__metadata-row):last-child {
+  & > span:not([role="img"], :has(a)):has(
+    + :is(.ytContentMetadataViewModelDelimiter, .yt-content-metadata-view-model__delimiter) + span:last-of-type
+  ) {
+    &, & + span {
+      display: none !important;
+    }
+  }
+  & > :is(.ytContentMetadataViewModelLeadingIcon, .yt-content-metadata-view-model__leading-icon):has(
+    + span + :is(.ytContentMetadataViewModelDelimiter, .yt-content-metadata-view-model__delimiter) + span:last-of-type
+  ) {
     display: none !important;
   }
 }

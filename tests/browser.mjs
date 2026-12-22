@@ -49,13 +49,23 @@ ${card("missing0007")}${card("tinyimg0008")}${card("recycled009")}
 <yt-lockup-view-model>
   <div class="ytContentMetadataViewModelMetadataRow">Author</div>
   <div class="ytContentMetadataViewModelMetadataRow">
-    <span id="view-icon">▶</span><span id="card-views">12k</span>
+    <span id="view-icon" class="ytContentMetadataViewModelLeadingIcon">▶</span><span id="card-views">12k</span>
     <span class="ytContentMetadataViewModelDelimiter">·</span><span id="age">5 days ago</span>
   </div>
 </yt-lockup-view-model>
 <like-button-view-model><button id="like">Like <span class="ytSpecButtonShapeNextButtonTextContent">42</span></button></like-button-view-model>
 <span id="owner-sub-count">10 subscribers</span>
-<ytd-browse page-subtype="home">Home</ytd-browse><ytd-browse page-subtype="subscriptions">Subscriptions</ytd-browse>
+<ytd-browse page-subtype="home">
+  <ytd-rich-item-renderer><yt-lockup-view-model><yt-content-metadata-view-model>
+    <div class="ytContentMetadataViewModelMetadataRow">
+      <span><a href="/@example">Channel</a></span><span role="img" aria-label="Verified">✓</span>
+      <span class="ytContentMetadataViewModelDelimiter">·</span>
+      <span class="ytContentMetadataViewModelLeadingIcon">▶</span>
+      <span aria-label="3.3 million views">3.3m</span>
+      <span class="ytContentMetadataViewModelDelimiter">·</span><span>19 hr ago</span>
+    </div>
+  </yt-content-metadata-view-model></yt-lockup-view-model></ytd-rich-item-renderer>
+</ytd-browse><ytd-browse page-subtype="subscriptions">Subscriptions</ytd-browse>
 <ytd-reel-shelf-renderer>Shorts</ytd-reel-shelf-renderer>
 <div style="display:block;margin-top:2400px">${card("offscreen12")}</div>`;
 
@@ -143,6 +153,34 @@ try {
   await page.locator("#video-title span").evaluate(el => el.firstChild.data = "NEW TITLE 🚀");
   await page.getByText("New title", { exact: true }).waitFor();
   console.log("✓ Frame changes, scrolling, instant title cleanup and recycled text");
+
+  // Test Home before hideHome can mask a broken view-count rule.
+  const homeRow = page.locator('[page-subtype="home"] .ytContentMetadataViewModelMetadataRow');
+  const originalRow = await homeRow.innerText();
+  assert.match(originalRow, /3\.3m/);
+  await control("hideViews").check();
+  await page.locator("html[data-ry-views]").waitFor();
+  assert.equal((await homeRow.innerText()).replace(/\s+/g, ""), "Channel✓·19hrago");
+  // New cards added while scrolling can omit both the play icon and badge.
+  await homeRow.evaluate(row => {
+    const card = row.closest("ytd-rich-item-renderer");
+    const copy = card.cloneNode(true);
+    const next = copy.querySelector(".ytContentMetadataViewModelMetadataRow");
+    next.querySelector('[role="img"]').remove();
+    next.querySelector(".ytContentMetadataViewModelLeadingIcon").remove();
+    next.className = "yt-content-metadata-view-model__metadata-row";
+    for (const separator of next.querySelectorAll(".ytContentMetadataViewModelDelimiter")) {
+      separator.className = "yt-content-metadata-view-model__delimiter";
+    }
+    card.after(copy);
+  });
+  const newRow = page.locator('[page-subtype="home"] .yt-content-metadata-view-model__metadata-row');
+  assert.equal((await newRow.innerText()).replace(/\s+/g, ""), "Channel·19hrago");
+  await control("hideViews").uncheck();
+  await page.locator("html[data-ry-views]").waitFor({ state: "detached" });
+  assert.equal(await homeRow.innerText(), originalRow);
+  assert.match(await newRow.innerText(), /3\.3m/);
+  console.log("✓ Home hides only the view count, play icon and extra separator");
 
   for (const key of ["hideViews", "hideLikes", "hideSubscribers"]) await control(key).check();
   await popup.locator("#videos").focus();
