@@ -35,11 +35,17 @@ const Titles = (() => {
   }
 
   function update(element, settings) {
+    // The selector is a fast first pass. A URL containing "/watch?" can
+    // still point away from YouTube or be part of an unrelated query string.
+    if (element instanceof HTMLAnchorElement &&
+        (element.origin !== location.origin || element.pathname !== "/watch")) return;
     // Only edit text nodes. Never parse title text as markup or remove the
     // nested formatting, event listeners and links owned by YouTube.
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (!node.data.trim()) continue;
+      if (node.parentElement.isContentEditable ||
+          node.parentElement.closest("script, style, noscript, textarea")) continue;
       const previous = originals.get(node);
       const original = previous?.output === node.data ? previous.original : node.data;
       const output = settings.enabled ? clean(original, settings) : original;

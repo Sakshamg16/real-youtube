@@ -24,6 +24,8 @@ const mock = `<!doctype html><meta charset="utf-8"><style>
   ${card("thumbnail01")}
   <h3><a id="video-title" href="/watch?v=thumbnail01"><span>🔥 EXAMPLE TITLE</span></a></h3>
 </ytd-video-renderer>
+<h3><a id="offsite" href="https://example.org/watch?v=thumbnail01">EXTERNAL TITLE</a></h3>
+<h3 contenteditable="true"><a id="draft" href="/watch?v=thumbnail01">EDITABLE TEXT</a></h3>
 ${card("absolutel02","https://www.youtube.com/watch?list=x&v=absolutel02")}
 ${card("invalid.id3")}
 ${card("mismatch004", "/watch?v=thumbnail01")}
@@ -41,7 +43,9 @@ ${card("missing0007")}${card("tinyimg0008")}${card("recycled009")}
     <span id="chat">Chat</span></div>
   <ytd-comments id="comments">Comments</ytd-comments>
   <div id="movie_player">
-    <button class="ytp-autonav-toggle"><div class="ytp-autonav-toggle-button" aria-checked="true">Autoplay</div></button>
+    <div class="ytp-chrome-controls">
+      <button class="ytp-autonav-toggle"><div class="ytp-autonav-toggle-button" aria-checked="true">Autoplay</div></button>
+    </div>
     <div class="ytp-ce-element">End card</div><button id="play">Play</button>
   </div>
 </ytd-watch-flexy>
@@ -97,6 +101,7 @@ try {
   const isVisible = selector => page.locator(selector).waitFor({ state: "visible" });
   await popup.locator("#preferences:enabled").waitFor();
   assert((await popup.locator("body").boundingBox()).height <= 600);
+  assert(await popup.locator("header img").evaluate(icon => icon.complete && icon.naturalWidth > 0));
   const started = page.waitForRequest(still("recycled009"));
   await page.goto("https://www.youtube.com/watch?v=thumbnail01", { waitUntil: "domcontentloaded" });
   await page.evaluate(() => {
@@ -150,6 +155,8 @@ try {
   await control("normalizeCaps").check();
   await control("removeEmoji").check();
   await page.getByText("Example title", { exact: true }).waitFor();
+  assert.equal(await page.locator("#offsite").textContent(), "EXTERNAL TITLE");
+  assert.equal(await page.locator("#draft").textContent(), "EDITABLE TEXT");
   await page.locator("#video-title span").evaluate(el => el.firstChild.data = "NEW TITLE 🚀");
   await page.getByText("New title", { exact: true }).waitFor();
   console.log("✓ Frame changes, scrolling, instant title cleanup and recycled text");
@@ -186,7 +193,7 @@ try {
   await popup.locator("#videos").focus();
   await popup.keyboard.press("ArrowRight");
   await popup.locator("#focus-settings").waitFor();
-  for (const key of ["hideHome", "hideRelated", "hideShorts", "hideEndCards", "hideComments", "disableAutoplay"]) {
+  for (const key of ["hideHome", "hideRelated", "hideShorts", "hideEndCards", "hideComments"]) {
     await control(key).check();
   }
   const hidden = ["#view-count", "#card-views", "#view-icon", "#owner-sub-count", "#like span", "ytd-reel-shelf-renderer", "#comments",
@@ -195,6 +202,28 @@ try {
   for (const selector of ["#chat", "#play", "#date", "#age", "#like", '[page-subtype="subscriptions"]']) {
     await isVisible(selector);
   }
+  // The opt-in click must be confined to a single recognizable player control.
+  const toggle = page.locator(".ytp-autonav-toggle").first();
+  await toggle.evaluate(button => button.after(button.cloneNode(true)));
+  await control("disableAutoplay").check();
+  await control("hideComments").uncheck();
+  await isVisible("#comments"); // The earlier autoplay setting has reached the tab.
+  assert.equal(await page.locator('.ytp-autonav-toggle-button[aria-checked="true"]').count(), 2);
+  await toggle.evaluate(button => {
+    const form = document.createElement("form");
+    form.id = "unrelated";
+    form.onsubmit = event => event.preventDefault();
+    button.setAttribute("form", form.id);
+    button.after(form);
+    button.parentElement.lastElementChild.remove();
+  });
+  await control("hideComments").check();
+  await isHidden("#comments");
+  assert.equal(await toggle.locator("div").getAttribute("aria-checked"), "true");
+  await toggle.evaluate(button => {
+    button.removeAttribute("form");
+    document.dispatchEvent(new Event("yt-navigate-finish"));
+  });
   await page.locator('.ytp-autonav-toggle-button[aria-checked="false"]').waitFor();
   await page.locator("#related").evaluate(el => el.id = "related-v2");
   await isHidden("ytd-watch-next-secondary-results-renderer");

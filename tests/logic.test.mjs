@@ -48,5 +48,18 @@ test("the release stays scoped to YouTube and local preferences", () => {
   assert.deepEqual(manifest.content_scripts.flatMap(s => s.matches), ["https://www.youtube.com/*"]);
   assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.background, undefined);
-  assert.ok(manifest.content_scripts.every(s => !s.world || s.world === "ISOLATED"));
+  assert.equal(manifest.web_accessible_resources, undefined);
+  assert.equal(manifest.externally_connectable, undefined);
+  assert.equal(manifest.optional_host_permissions, undefined);
+  assert.equal(manifest.optional_permissions, undefined);
+  assert.ok(manifest.content_scripts.every(s => !s.all_frames && (!s.world || s.world === "ISOLATED")));
+});
+
+test("the popup can only load its packaged code and assets", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../extension/manifest.json", import.meta.url)));
+  const rules = manifest.content_security_policy.extension_pages.split(/;\s*/);
+  assert.deepEqual(rules.sort(), [
+    "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self'",
+    "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+  ].sort());
 });

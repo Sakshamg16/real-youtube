@@ -19,17 +19,20 @@
 
   // YouTube's own switch can persist across visits. Only turn it off when
   // explicitly requested. Never turn autoplay on or click an ambiguous button.
-  const toggleSelector = '#movie_player button.ytp-autonav-toggle .ytp-autonav-toggle-button[aria-checked="true"]';
+  const toggleSelector = "#movie_player .ytp-chrome-controls button.ytp-autonav-toggle .ytp-autonav-toggle-button";
   function stopAutoplay() {
     if (!autoplay || location.pathname !== "/watch") return;
-    const toggle = document.querySelector(toggleSelector);
-    if (!toggle || toggle === lastSwitch) return;
-    const button = toggle?.closest("button");
-    if (button && !button.disabled && button.getAttribute("aria-disabled") !== "true" &&
-        button.getClientRects().length) {
-      lastSwitch = toggle;
-      button.click();
-    }
+    // During navigation YouTube can leave the previous player in the DOM.
+    // Do nothing if there's more than one candidate or the button owns a form.
+    const toggles = document.querySelectorAll(toggleSelector);
+    if (toggles.length !== 1) return;
+    const toggle = toggles[0];
+    if (toggle === lastSwitch || toggle.getAttribute("aria-checked") !== "true") return;
+    const button = toggle.closest("button");
+    if (button.form || button.disabled || button.closest('[inert], [hidden], [aria-disabled="true"]') ||
+        !button.checkVisibility({ visibilityProperty: true })) return;
+    lastSwitch = toggle;
+    button.click();
   }
 
   function scan(root) {
@@ -67,7 +70,9 @@
     for (const record of records) {
       if (record.type === "attributes") {
         if (record.attributeName === "aria-checked") {
-          if (record.target === lastSwitch) lastSwitch = undefined;
+          if (record.target === lastSwitch && record.target.getAttribute("aria-checked") !== "true") {
+            lastSwitch = undefined;
+          }
           if (record.target.matches(toggleSelector)) stopAutoplay();
         } else {
           enqueue(record.target);

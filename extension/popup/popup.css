@@ -58,7 +58,7 @@ legend {
   margin-bottom: 5px;
 }
 .frames legend { margin-bottom: 10px; }
-.stills, .alternatives { gap: 9px; }
+.stills { gap: 9px; }
 .frames label {
   flex: 1;
   position: relative;
