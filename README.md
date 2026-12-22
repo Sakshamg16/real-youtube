@@ -25,30 +25,49 @@ You can try it straight from the source. No build or developer account needed.
 
 If you have the smaller `real-youtube-1.0.0.zip` package, extract it and select the folder containing `manifest.json` directly. Keep that folder in place. Unpacked extensions run from disk.
 
+## Update the extension
+
+1. Get the latest files using the same method you used to install Real YouTube.
+   - **ZIP download** — Extract the new ZIP. Copy the contents of the folder containing `manifest.json` into the folder you loaded into Chrome, replacing the old files.
+   - **Git clone** — Run `git pull` in your local repository.
+2. Open `chrome://extensions` and click **Reload** on the Real YouTube card.
+3. Refresh your open YouTube tabs.
+
 ## Make YouTube yours
 
-**Video cards.** Pick **Early**, **Middle** or **Late**. The extension tries that still on every supported video, so you don’t have to decide which thumbnails count as clickbait. Choose Early if you’d rather avoid spoilers.
+Click the Real YouTube icon to open the settings. Changes apply to open tabs and stay on this device.
 
-You can also soften all-caps titles, remove emoji and hide view, like or subscriber counts. The Like button still works. Upload dates stay visible on supported layouts.
+### Video cards
 
-**Distractions.** Hide the home feed, Shorts shelves and shortcuts, suggested videos beside the player, end screen videos or comments. Each switch works independently. Hiding the home feed leaves search and subscriptions available. Direct links to Shorts still open.
+| Setting | What you can change |
+| --- | --- |
+| **Thumbnails** | Pick **Early**, **Middle** (default) or **Late** for every supported video. Choose Early if you’d rather avoid spoilers. |
+| **Titles** | Soften all-caps titles, remove emoji or do both. |
+| **Hide counts** | Hide views, likes or subscriber counts individually. The Like button still works. Upload dates stay visible on supported layouts. |
 
-**Autoplay.** This option turns off YouTube’s own autoplay switch on supported watch pages. YouTube can remember that choice. To turn autoplay back on, disable this option and use the player’s switch.
+### Distractions
 
-Changes apply to open tabs and stay on this device. The main switch restores the original page while keeping your choices. **Reset** restores defaults. **Undo reset** works until you close the popup.
+Each switch works independently.
 
-## A few things worth knowing
+| Switch | What changes |
+| --- | --- |
+| **Hide home feed** | Clear the homepage while keeping search and subscriptions available. |
+| **Hide Shorts** | Hide Shorts shelves and shortcuts. Direct links to Shorts still open. |
+| **Hide sidebar recommendations** | Hide suggested videos beside the player. |
+| **Hide end screen videos** | Hide video suggestions that appear as playback ends. |
+| **Hide comments** | Hide the discussion below the video. |
+| **Turn off autoplay** | Turn off YouTube’s own autoplay switch on supported watch pages. |
 
-- YouTube picks the three stills. They aren’t exact timestamps. Some videos have no usable alternative, so you’ll see the original thumbnail. On slow connections, the original may appear briefly.
-- This targets desktop `www.youtube.com`. Live streams, Shorts, some responsive images and experimental layouts can look different. The extension doesn’t download videos, rewrite your recommendations or stop YouTube from recording activity.
-- To update an unpacked copy, replace its files or run `git pull`, click **Reload** on the extension card in `chrome://extensions`, then refresh YouTube. To uninstall, click **Remove** and refresh YouTube.
+> YouTube can remember your autoplay choice. **To turn autoplay back on**, disable **Turn off autoplay** in Real YouTube, then use the player’s switch.
+
+### Pause or reset
+
+- **Main switch** — Restore the original page while keeping your choices.
+- **Reset** — Restore the default settings.
+- **Undo reset** — Bring back your previous settings before closing the popup.
 
 ## Privacy and permissions
 
 Real YouTube runs on desktop YouTube and uses Chrome’s `storage` permission to remember preferences locally. Your browser requests stills directly from YouTube’s image host. There’s no Real YouTube server, analytics or account. Read the [privacy statement](PRIVACY.md) for details.
 
-## Curious how it works?
-
-Start with the [walkthrough of the files](docs/how-it-works.md). The extension is plain JavaScript, CSS and HTML. You can read the exact files Chrome runs. For testing, packaging and pull requests, see [Contributing](CONTRIBUTING.md).
-
-[Report a bug](https://github.com/Sakshamg16/real-youtube/issues) · [Report a security concern](SECURITY.md) · [MIT license](LICENSE)
+[Report a bug](https://github.com/Sakshamg16/real-youtube/issues) · [Contributing](CONTRIBUTING.md) · [Report a security concern](SECURITY.md) · [MIT license](LICENSE)

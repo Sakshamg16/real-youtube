@@ -8,7 +8,7 @@ A useful change makes YouTube easier to watch on your own terms. If a feature wo
 2. Follow [the installation instructions](README.md#add-it-to-chrome) and select the `extension/` folder from your clone.
 3. Edit the files directly. After changes to the manifest or content scripts, reload the extension in `chrome://extensions` and refresh YouTube. For popup changes, close and reopen the popup.
 
-The [code walkthrough](docs/how-it-works.md) explains where to start. Keep the runtime dependency-free and use the smallest site and API permissions that will work.
+Keep the runtime dependency-free and use the smallest site and API permissions that will work.
 
 ## Run the tests
 
